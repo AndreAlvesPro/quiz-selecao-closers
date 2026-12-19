@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz de seleção de closers · protótipo</title>
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --txt:#e8eaf0; --mut:#9aa1b2; --acc:#4f8cff; --ok:#2fbf71; --warn:#f0a43a; --bad:#e5534b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); line-height:1.5; }
+  header { padding:16px 24px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0 auto 0 0; }
+  main { max-width:860px; margin:0 auto; padding:24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; }
+  button { background:var(--acc); color:#fff; border:0; border-radius:8px; padding:10px 16px; font-size:15px; cursor:pointer; }
+  button.sec { background:transparent; border:1px solid var(--line); color:var(--txt); }
+  button.del { background:transparent; color:var(--bad); border:1px solid var(--line); padding:6px 10px; font-size:13px; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  input, textarea { width:100%; background:#0f1115; color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:10px; font-size:15px; font-family:inherit; }
+  label { display:block; font-size:14px; color:var(--mut); margin:12px 0 4px; }
+  .alt { display:flex; gap:8px; align-items:center; margin-bottom:6px; }
+  .alt input[type=radio] { width:auto; }
+  .opcao { display:block; width:100%; text-align:left; background:#0f1115; border:1px solid var(--line); color:var(--txt); margin:8px 0; padding:14px; }
+  .opcao:hover { border-color:var(--acc); }
+  .mut { color:var(--mut); font-size:14px; }
+  .aviso { border-left:4px solid var(--warn); padding:10px 14px; background:#221d12; border-radius:6px; font-size:14px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .tag { display:inline-block; padding:2px 8px; border-radius:99px; font-size:12px; margin:2px 2px 0 0; background:#2a2f3a; }
+  .tag.w { background:#3a2c12; color:var(--warn); }
+  .tag.ok { background:#12301f; color:var(--ok); }
+  .big { font-size:22px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quiz de seleção de closers <span class="mut">· protótipo</span></h1>
+  <button class="sec" id="btnEstrategista">Tela do estrategista</button>
+  <button class="sec" id="btnCandidato">Tela do candidato</button>
+</header>
+
+<main>
+  <div class="aviso" style="margin-bottom:16px">
+    <b>Protótipo da missão (etapas 1 a 4 do PRD).</b> Tudo fica só neste navegador, sem servidor.
+    Por isso, neste protótipo a resposta esperada ainda está no navegador, e a tela do estrategista não tem senha.
+    As duas coisas mudam na versão com servidor (etapas 4 e 6 do PRD).
+  </div>
+
+  <!-- ESTRATEGISTA -->
+  <section id="telaEstrategista" class="hidden">
+    <div class="card">
+      <h2>1. Cadastrar situação</h2>
+      <label for="sitTexto">Situação de venda (objeção do cliente ou momento de usar um gatilho)</label>
+      <textarea id="sitTexto" rows="3" placeholder='Ex.: O cliente diz: "Está caro, vou pensar."'></textarea>
+      <label>Alternativas (marque a resposta esperada)</label>
+      <div id="altsForm"></div>
+      <button class="sec" id="btnMaisAlt" style="margin-top:6px">+ alternativa</button>
+      <div style="margin-top:14px"><button id="btnSalvarSit">Salvar situação</button></div>
+      <p class="mut" id="msgSit"></p>
+    </div>
+
+    <div class="card">
+      <h2>Situações cadastradas</h2>
+      <div id="listaSit"></div>
+    </div>
+
+    <div class="card">
+      <h2>Candidatos</h2>
+      <p class="mut">Sinais de IA são só indícios para você olhar. O app nunca reprova ninguém por eles.
+      "Rápido demais" aqui = menos de <span id="limiteSeg"></span> segundos numa situação ([A DEFINIR] no PRD).</p>
+      <div id="listaCand"></div>
+      <button class="del" id="btnApagarCand" style="margin-top:10px">Apagar todos os candidatos</button>
+    </div>
+  </section>
+
+  <!-- CANDIDATO -->
+  <section id="telaCandidato" class="hidden">
+    <div class="card" id="passoInicio">
+      <h2>Seleção de closers</h2>
+      <p>Você vai ver algumas situações de venda. Em cada uma, escolha a resposta que você daria ao cliente.</p>
+      <div class="aviso"><b>Aviso de privacidade.</b> Seu nome e WhatsApp são usados só para esta seleção e para chamar você para a próxima etapa. Ninguém além do estrategista vê seus dados. [A DEFINIR: texto final e prazo para apagar.]</div>
+      <label for="candNome">Seu nome</label>
+      <input id="candNome" autocomplete="name">
+      <label for="candZap">Seu WhatsApp</label>
+      <input id="candZap" inputmode="tel" placeholder="(00) 00000-0000">
+      <label style="display:flex;gap:8px;align-items:center;color:var(--txt)"><input type="checkbox" id="candAceite" style="width:auto"> Li o aviso e concordo</label>
+      <div style="margin-top:14px"><button id="btnComecar">Começar</button></div>
+      <p class="mut" id="msgInicio"></p>
+    </div>
+
+    <div class="card hidden" id="passoQuiz">
+      <p class="mut" id="progresso"></p>
+      <p class="big" id="sitAtual"></p>
+      <div id="opcoes"></div>
+    </div>
+
+    <div class="card hidden" id="passoFim">
+      <h2>Pronto, obrigado!</h2>
+      <p>Suas respostas foram enviadas. Se você passar, o estrategista chama você pelo WhatsApp.</p>
+      <button class="sec" id="btnNovo">Novo candidato (para testar)</button>
+    </div>
+  </section>
+</main>
+
+<script>
+// ===== Configuração ([A DEFINIR] no PRD) =====
+const PONTOS_POR_ACERTO = 1;   // quanto vale cada acerto
+const LIMITE_RAPIDO_SEG = 5;   // o que conta como "rápido demais"
+
+// ===== Dados (só neste navegador) =====
+const KEY_SIT = 'quizCloser.situacoes';
+const KEY_CAND = 'quizCloser.candidatos';
+const ler = k => JSON.parse(localStorage.getItem(k) || '[]');
+const gravar = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+// Exemplos só para testar o protótipo. Troque pelas suas situações.
+if (!localStorage.getItem(KEY_SIT)) {
+  gravar(KEY_SIT, [
+    { texto: 'Exemplo: O cliente diz "Está caro, vou pensar."',
+      alternativas: ['Dou um desconto na hora para fechar.', 'Pergunto: caro comparado a quê? E retomo o valor do resultado que ele quer.', 'Digo que tudo bem e marco de ligar semana que vem.'],
+      certa: 1 },
+    { texto: 'Exemplo: O cliente diz "Preciso falar com meu sócio."',
+      alternativas: ['Peço o contato do sócio e encerro a call.', 'Pergunto o que ele mesmo acha e quais dúvidas o sócio teria, para resolver agora.', 'Mando a proposta por e-mail para os dois.'],
+      certa: 1 },
+    { texto: 'Exemplo: O cliente está animado, mas sem urgência para decidir.',
+      alternativas: ['Mostro o custo de continuar com o problema por mais um mês (gatilho da urgência real).', 'Invento que a vaga acaba hoje.', 'Espero ele me procurar.'],
+      certa: 0 }
+  ]);
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ===== Navegação =====
+function mostrar(tela) {
+  $('telaEstrategista').classList.toggle('hidden', tela !== 'e');
+  $('telaCandidato').classList.toggle('hidden', tela !== 'c');
+  if (tela === 'e') renderEstrategista();
+}
+$('btnEstrategista').onclick = () => mostrar('e');
+$('btnCandidato').onclick = () => { reiniciarCandidato(); mostrar('c'); };
+
+// ===== Etapa 1: estrategista cadastra situações =====
+function novaAltLinha(valor = '') {
+  const n = $('altsForm').children.length;
+  const d = document.createElement('div');
+  d.className = 'alt';
+  d.innerHTML = `<input type="radio" name="certa" value="${n}" ${n === 0 ? 'checked' : ''}><input type="text" placeholder="Alternativa ${n + 1}" value="${esc(valor)}">`;
+  $('altsForm').appendChild(d);
+}
+function limparForm() { $('sitTexto').value = ''; $('altsForm').innerHTML = ''; novaAltLinha(); novaAltLinha(); novaAltLinha(); }
+$('btnMaisAlt').onclick = () => novaAltLinha();
+$('btnSalvarSit').onclick = () => {
+  const texto = $('sitTexto').value.trim();
+  const linhas = [...$('altsForm').children];
+  const alternativas = [], marcada = linhas.findIndex(l => l.querySelector('input[type=radio]').checked);
+  let certa = -1;
+  linhas.forEach((l, i) => { const v = l.querySelector('input[type=text]').value.trim(); if (v) { if (i === marcada) certa = alternativas.length; alternativas.push(v); } });
+  if (!texto) return $('msgSit').textContent = 'Escreva a situação.';
+  if (alternativas.length < 2) return $('msgSit').textContent = 'Coloque pelo menos 2 alternativas.';
+  if (certa < 0) return $('msgSit').textContent = 'Marque a resposta esperada numa alternativa preenchida.';
+  const sits = ler(KEY_SIT); sits.push({ texto, alternativas, certa }); gravar(KEY_SIT, sits);
+  $('msgSit').textContent = 'Situação salva.'; limparForm(); renderEstrategista();
+};
+
+function renderEstrategista() {
+  $('limiteSeg').textContent = LIMITE_RAPIDO_SEG;
+  const sits = ler(KEY_SIT);
+  $('listaSit').innerHTML = sits.length ? sits.map((s, i) => `
+    <div style="border-bottom:1px solid var(--line);padding:10px 0">
+      <b>${i + 1}. ${esc(s.texto)}</b>
+      <ul>${s.alternativas.map((a, j) => `<li>${esc(a)} ${j === s.certa ? '<span class="tag ok">resposta esperada</span>' : ''}</li>`).join('')}</ul>
+      <button class="del" data-i="${i}">Excluir</button>
+    </div>`).join('') : '<p class="mut">Nenhuma situação ainda.</p>';
+  $('listaSit').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => {
+    const s = ler(KEY_SIT); s.splice(+b.dataset.i, 1); gravar(KEY_SIT, s); renderEstrategista();
+  });
+
+  // Etapa 5 (parcial): lista de candidatos com nota e sinais
+  const cands = ler(KEY_CAND).sort((a, b) => b.nota - a.nota);
+  $('listaCand').innerHTML = cands.length ? `<table>
+    <tr><th>Candidato</th><th>WhatsApp</th><th>Nota</th><th>Sinais de IA</th></tr>
+    ${cands.map(c => {
+      const rapidas = c.respostas.filter(r => r.segundos < LIMITE_RAPIDO_SEG).length;
+      const tags = [];
+      if (rapidas) tags.push(`<span class="tag w">${rapidas} resposta(s) rápida(s) demais</span>`);
+      if (c.saiuAba) tags.push(`<span class="tag w">saiu da aba ${c.saiuAba}x</span>`);
+      if (c.copiou) tags.push(`<span class="tag w">copiou texto ${c.copiou}x</span>`);
+      if (!tags.length) tags.push('<span class="tag ok">nenhum</span>');
+      const zap = c.whatsapp.replace(/\D/g, '');
+      return `<tr><td>${esc(c.nome)}<br><span class="mut">${new Date(c.quando).toLocaleString('pt-BR')}</span></td>
+        <td><a href="https://wa.me/55${esc(zap)}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(c.whatsapp)}</a></td>
+        <td><b>${c.nota}</b> / ${c.total}</td><td>${tags.join(' ')}</td></tr>`;
+    }).join('')}</table>` : '<p class="mut">Nenhum candidato respondeu ainda.</p>';
+}
+$('btnApagarCand').onclick = () => { gravar(KEY_CAND, []); renderEstrategista(); };
+
+// ===== Etapas 2 a 4: candidato =====
+let sessao = null;
+function reiniciarCandidato() {
+  sessao = null;
+  ['candNome', 'candZap'].forEach(id => $(id).value = '');
+  $('candAceite').checked = false; $('msgInicio').textContent = '';
+  $('passoInicio').classList.remove('hidden'); $('passoQuiz').classList.add('hidden'); $('passoFim').classList.add('hidden');
+}
+$('btnNovo').onclick = reiniciarCandidato;
+
+$('btnComecar').onclick = () => {
+  const nome = $('candNome').value.trim(), whatsapp = $('candZap').value.trim();
+  const sits = ler(KEY_SIT);
+  if (!nome || whatsapp.replace(/\D/g, '').length < 10) return $('msgInicio').textContent = 'Preencha nome e WhatsApp com DDD.';
+  if (!$('candAceite').checked) return $('msgInicio').textContent = 'Marque que leu o aviso.';
+  if (!sits.length) return $('msgInicio').textContent = 'Ainda não há situações cadastradas.';
+  sessao = { nome, whatsapp, idx: 0, respostas: [], saiuAba: 0, copiou: 0, inicio: Date.now(), quando: Date.now() };
+  $('passoInicio').classList.add('hidden'); $('passoQuiz').classList.remove('hidden');
+  mostrarSituacao();
+};
+
+function mostrarSituacao() {
+  const sits = ler(KEY_SIT), s = sits[sessao.idx];
+  $('progresso').textContent = `Situação ${sessao.idx + 1} de ${sits.length}`;
+  $('sitAtual').textContent = s.texto;
+  $('opcoes').innerHTML = s.alternativas.map((a, j) => `<button class="opcao" data-j="${j}">${esc(a)}</button>`).join('');
+  $('opcoes').querySelectorAll('button').forEach(b => b.onclick = () => responder(+b.dataset.j));
+  sessao.inicio = Date.now();
+}
+
+function responder(j) {
+  const sits = ler(KEY_SIT);
+  sessao.respostas.push({ escolha: j, segundos: Math.round((Date.now() - sessao.inicio) / 1000) });
+  sessao.idx++;
+  if (sessao.idx < sits.length) return mostrarSituacao();
+  // Etapa 4: nota. Na versão com servidor, este cálculo sai do navegador.
+  const acertos = sessao.respostas.filter((r, i) => r.escolha === sits[i].certa).length;
+  const cands = ler(KEY_CAND);
+  cands.push({ nome: sessao.nome, whatsapp: sessao.whatsapp, quando: sessao.quando, respostas: sessao.respostas,
+               saiuAba: sessao.saiuAba, copiou: sessao.copiou, nota: acertos * PONTOS_POR_ACERTO, total: sits.length * PONTOS_POR_ACERTO });
+  gravar(KEY_CAND, cands);
+  sessao = null;
+  $('passoQuiz').classList.add('hidden'); $('passoFim').classList.remove('hidden');
+}
+
+// Sinais de IA: só contam durante o quiz
+document.addEventListener('visibilitychange', () => { if (sessao && document.hidden) sessao.saiuAba++; });
+document.addEventListener('copy', () => { if (sessao) sessao.copiou++; });
+
+limparForm();
+mostrar('c');
+</script>
+</body>
+</html>

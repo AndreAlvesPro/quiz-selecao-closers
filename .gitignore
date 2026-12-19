@@ -1,0 +1,10 @@
+.env
+.env.local
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Kit da professora (Hangar Dev): uso pessoal, não publicar
+.claude/skills/criar-prd/
+.agents/skills/criar-prd/
+LEIA-ME.md
